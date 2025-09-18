@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorting Visualizer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #6c5ce7;
+      --secondary: #a29bfe;
+      --accent: #00cec9;
+      --background: #1a1a2e;
+      --card-bg: #16213e;
+      --text: #e6e6e6;
+      --text-light: #b8b8b8;
+      --highlight: #ffeaa7;
+      --node-normal: #3498db;
+      --node-compared: #f39c12;
+      --node-swapping: #e74c3c;
+      --line-color: #636e72;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      width: 100%;
+      position: relative;
+    }
+
+    .title-container {
+      position: relative;
+      display: inline-block;
+      margin: 20px 0;
+    }
+
+    h1 {
+      margin: 0;
+      padding: 15px 25px;
+      color: var(--accent);
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      position: relative;
+      z-index: 2;
+    }
+
+    .description {
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 700px;
+      margin: 0 auto 20px;
+      color: var(--text-light);
+      font-size: 1rem;
+    }
+
+    .title-decoration {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .title-decoration svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 900px;
+    }
+
+    select {
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: none;
+      box-shadow: var(--shadow);
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid #2d3436;
+      transition: all 0.3s ease;
+    }
+
+    input[type="text"] {
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: none;
+      box-shadow: var(--shadow);
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid #2d3436;
+      transition: all 0.3s ease;
+      width: 150px;
+    }
+
+    button {
+      cursor: pointer;
+      background-color: var(--primary);
+      color: white;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 150px;
+      -webkit-appearance: none;
+      height: 8px;
+      background: #2d3436;
+      border-radius: 5px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #5649cb;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #swapCounter {
+      margin: 0.5rem 0;
+      font-size: 1.1rem;
+      color: var(--text-light);
+      background: var(--card-bg);
+      padding: 10px 20px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    #bars-container {
+      display: flex;
+      align-items: flex-end;
+      height: 400px;
+      width: 90%;
+      max-width: 1000px;
+      border: 1px solid #2d3436;
+      background: var(--card-bg);
+      margin: 2rem 0;
+      position: relative;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 10px;
+    }
+
+    .bar {
+      flex: 1;
+      margin: 0 2px;
+      background-color: var(--node-normal);
+      transition: all 0.3s ease;
+      position: relative;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .bar span {
+      position: absolute;
+      bottom: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+
+    .bar.comparing {
+      background-color: var(--node-compared);
+      box-shadow: 0 0 10px var(--node-compared);
+    }
+
+    .bar.swapping {
+      background-color: var(--node-swapping);
+      box-shadow: 0 0 10px var(--node-swapping);
+    }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+
+    .normal-bar {
+      background-color: var(--node-normal);
+    }
+
+    .compared-bar {
+      background-color: var(--node-compared);
+    }
+
+    .swapping-bar {
+      background-color: var(--node-swapping);
+    }
+
+    .speed-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    /* 3D Navigation Styles */
+    nav {
+      float: left;
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 20px;
+      background: transparent;
+      z-index: 1000;
+    }
+
+    nav ul {
+      text-align: center;
+      padding: 0;
+    }
+
+    nav ul li {
+      position: relative;
+      width: 70px;
+      cursor: pointer;
+      background: crimson;
+      text-transform: uppercase;
+      transition: all .4s ease-out;
+      list-style-type: none;
+      margin-bottom: 5px;
+    }
+
+    nav ul li:after {
+      position: absolute;
+      background: white;
+      color: crimson;
+      top: 0;
+      left: 70px;
+      width: 70px;
+      height: 100%;
+      opacity: .5;
+      transform: perspective(400px) rotateY(90deg);
+      transform-origin: 0 100%;
+      transition: all .4s ease-out;
+    }
+
+    nav ul li:nth-child(1):after {
+      content: "Home";
+      line-height: 88px;
+    }
+
+    nav ul li:nth-child(2):after {
+      content: "About";
+      line-height: 88px;
+    }
+
+    nav ul li:nth-child(3):after {
+      content: "Work";
+      line-height: 85px;
+    }
+
+    nav ul li:nth-child(4):after {
+      content: "Say hi";
+      line-height: 70px;
+    }
+
+    nav ul li:hover {
+      transform: translateX(-70px);
+    }
+
+    nav ul li:hover:after {
+      opacity: 1;
+      transform: perspective(400px) rotateY(0deg) scale(1);
+    }
+
+    nav ul li>div {
+      display: inline-block;
+      padding: 25px 0;
+      background: transparent;
+    }
+
+    nav ul li div {
+      position: relative;
+    }
+
+    .roof {
+      width: 0;
+      height: 0;
+      top: 2px;
+      border-style: solid;
+      border-width: 0 21px 15px 21px;
+      border-color: transparent transparent #ffffff transparent;
+    }
+
+    .roof-edge {
+      position: absolute;
+      z-index: 20;
+      left: -17px;
+      top: 3px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 17px 12px 17px;
+      border-color: transparent transparent crimson transparent;
+    }
+
+    /*white triangle over red triangle*/
+    .roof-edge:after {
+      position: absolute;
+      left: -14.5px;
+      top: 3px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 14.5px 10px 14.5px;
+      border-color: transparent transparent white transparent;
+    }
+
+    .front {
+      position: relative;
+      top: 3px;
+      width: 28.5px;
+      height: 20px;
+      margin: 0 auto;
+      background: white;
+    }
+
+    /*door*/
+    .front:after {
+      position: absolute;
+      background: crimson;
+      width: 11px;
+      height: 13px;
+      bottom: 0;
+      left: 9px;
+    }
+
+    /*/// About me ////*/
+    .head {
+      width: 32px;
+      height: 35px;
+      background: white;
+      border-radius: 8px;
+    }
+
+    /*mouth*/
+    .head:after {
+      width: 4px;
+      height: 10px;
+      background: white;
+      position: absolute;
+      border-radius: 4px 0 0 4px;
+      top: 21px;
+      left: 14px;
+      transform: rotate(270deg);
+    }
+
+    .eyes {
+      width: 8px;
+      height: 5px;
+      border-radius: 50%;
+      position: absolute;
+      top: 10px;
+      left: 5px;
+      background: crimson;
+    }
+
+    /*right eye*/
+    .eyes:after {
+      width: 8px;
+      height: 5px;
+      border-radius: 50%;
+      position: absolute;
+      top: 0;
+      left: 14px;
+      background: crimson;
+    }
+
+    .beard {
+      width: 32px;
+      height: 17px;
+      background: crimson;
+      border: 2px solid white;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      border-radius: 0 0 8px 8px;
+    }
+
+    /*nose*/
+    .beard:after {
+      position: absolute;
+      top: -2px;
+      left: 11px;
+      background: white;
+      width: 6px;
+      height: 4px;
+      border-left: 1px solid crimson;
+      border-right: 1px solid crimson;
+    }
+
+    /*//work//*/
+    .paper {
+      position: relative;
+      height: 32px;
+      width: 29px;
+      background: white;
+      border: 2px solid white;
+    }
+
+    /*window*/
+    .paper:after {
+      position: absolute;
+      top: 1px;
+      left: 0;
+      width: 25px;
+      height: 29px;
+      background: white;
+      border-top: 4px solid crimson;
+    }
+
+    .lines {
+      position: absolute;
+      top: 36px;
+      left: 5px;
+      width: 11px;
+      box-shadow: 0 0 0 1px crimson;
+    }
+
+    .lines:after {
+      position: absolute;
+      top: 4px;
+      left: 3px;
+      width: 14px;
+      box-shadow: 0 0 0 1px crimson;
+    }
+
+    .lines:nth-child(2) {
+      position: absolute;
+      top: 44px;
+      left: 8px;
+      width: 11px;
+    }
+
+    .lines:nth-child(2):after {
+      position: absolute;
+      top: 4px;
+      left: -3px;
+      width: 11px;
+    }
+
+    .lines:nth-child(3) {
+      position: absolute;
+      top: 52px;
+      left: 8px;
+      width: 14px;
+    }
+
+    .lines:nth-child(3):after {
+      display: none;
+    }
+
+    /*//mail //*/
+    .mail-base {
+      position: relative;
+      width: 32px;
+      height: 18px;
+      background: white;
+    }
+
+    .mail-top {
+      position: absolute;
+      z-index: 20;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      transform: rotate(180deg);
+      border-style: solid;
+      border-width: 0 16px 11px 16px;
+      border-color: transparent transparent crimson transparent;
+    }
+
+    .mail-top:after {
+      position: absolute;
+      z-index: 20;
+      left: -16px;
+      top: 3px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 16px 9px 16px;
+      border-color: transparent transparent white transparent;
+    }
+
+    /* Documentation Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+      z-index: 2000;
+      overflow-y: auto;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      position: relative;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #16213e);
+      margin: 5% auto;
+      padding: 40px;
+      width: 85%;
+      max-width: 1000px;
+      border-radius: 15px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+      animation: modalFade 0.5s;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    @keyframes modalFade {
+      from {opacity: 0; transform: translateY(-50px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .close-btn:hover {
+      color: var(--accent);
+      transform: rotate(90deg);
+    }
+
+    .doc-header {
+      text-align: center;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .doc-header h2 {
+      font-size: 2.5rem;
+      color: var(--accent);
+      margin-bottom: 15px;
+      text-shadow: 0 2px 10px rgba(0, 206, 201, 0.5);
+    }
+
+    .doc-header p {
+      font-size: 1.2rem;
+      color: var(--text-light);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .doc-sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-top: 30px;
+    }
+
+    .doc-section {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(5px);
+      transition: transform 0.3s;
+    }
+
+    .doc-section:hover {
+      transform: translateY(-5px);
+    }
+
+    .doc-section h3 {
+      color: var(--accent);
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .doc-section h3 i {
+      font-size: 1.5rem;
+    }
+
+    .doc-section p, .doc-section ul {
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .doc-section ul {
+      padding-left: 20px;
+    }
+
+    .doc-section li {
+      margin-bottom: 10px;
+    }
+
+    .algorithm-visual {
+      width: 100%;
+      margin: 20px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .sort-graphic {
+      width: 300px;
+      height: 200px;
+      position: relative;
+    }
+
+    .sort-bars {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: flex-end;
+      height: 150px;
+      gap: 4px;
+    }
+
+    .sort-bar {
+      width: 12px;
+      background: var(--primary);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .sort-bar.comparing {
+      background: var(--node-compared);
+    }
+
+    .sort-bar.swapping {
+      background: var(--node-swapping);
+    }
+
+    .code-snippet {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      text-align: left;
+      margin: 15px 0;
+      font-family: monospace;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Algorithm Details Section */
+    .algo-details {
+      grid-column: 1 / -1;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(5px);
+    }
+
+    .sort-algorithms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .sort-algo {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: left;
+    }
+
+    .sort-algo h4 {
+      color: var(--accent);
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sort-algo h4 i {
+      font-size: 1.2rem;
+    }
+
+    .complexity-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+    }
+
+    .complexity-table th, .complexity-table td {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .complexity-table th {
+      background-color: rgba(0, 0, 0, 0.3);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      nav {
+        position: relative;
+        float: none;
+        top: auto;
+        left: auto;
+        transform: none;
+        margin: 0 auto 20px;
+        width: fit-content;
+      }
+      
+      h1 {
+        margin-left: 20px;
+        margin-right: 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      button, select, input[type="text"] {
+        width: 100%;
+      }
+      
+      .modal-content {
+        width: 95%;
+        padding: 20px;
+      }
+      
+      .doc-header h2 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Documentation Modal -->
+  <div id="docModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      
+      <div class="doc-header">
+        <h2>Sorting Visualizer Documentation</h2>
+        <p>Learn how different sorting algorithms work and how to use this visualization tool</p>
+      </div>
+      
+      <div class="algorithm-visual">
+        <div class="sort-graphic">
+          <div class="sort-bars">
+            <div class="sort-bar" style="height: 40px;"></div>
+            <div class="sort-bar comparing" style="height: 80px;"></div>
+            <div class="sort-bar swapping" style="height: 30px;"></div>
+            <div class="sort-bar" style="height: 100px;"></div>
+            <div class="sort-bar" style="height: 60px;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="doc-sections">
+        <div class="doc-section">
+          <h3><i class="fas fa-info-circle"></i> Overview</h3>
+          <p>This Sorting Visualizer allows you to explore how different sorting algorithms work by visualizing their step-by-step process. You can see how each algorithm compares and swaps elements to arrange them in order.</p>
+          <p>Sorting is a fundamental operation in computer science used to arrange elements in a specific order. Different algorithms have different characteristics and are suited for different scenarios.</p>
+        </div>
+        
+        <div class="doc-section">
+          <h3><i class="fas fa-cogs"></i> How It Works</h3>
+          <p>The visualizer demonstrates the process of sorting an array of values. Each algorithm has a unique approach to arranging elements:</p>
+          <ul>
+            <li><strong>Bubble Sort</strong>: Repeatedly swaps adjacent elements if they are in the wrong order</li>
+            <li><strong>Insertion Sort</strong>: Builds the final sorted array one item at a time</li>
+            <li><strong>Selection Sort</strong>: Repeatedly finds the minimum element and puts it at the beginning</li>
+            <li><strong>Merge Sort</strong>: Divides the array into halves, sorts them, and then merges</li>
+            <li><strong>Quick Sort</strong>: Picks a pivot and partitions the array around the pivot</li>
+            <li><strong>Heap Sort</strong>: Uses a binary heap data structure to sort elements</li>
+          </ul>
+        </div>
+        
+        <div class="doc-section">
+          <h3><i class="fas fa-play-circle"></i> How To Use</h3>
+          <ol>
+            <li>Select a sorting algorithm from the dropdown</li>
+            <li>Enter your array values (comma-separated) or generate a random array</li>
+            <li>Adjust the speed slider to control visualization speed</li>
+            <li>Click "Sort" to begin the visualization</li>
+            <li>Observe how the algorithm sorts the array step by step</li>
+            <li>The swap counter shows how many element swaps occurred</li>
+          </ol>
+        </div>
+        
+        <div class="doc-section">
+          <h3><i class="fas fa-lightbulb"></i> Interpretation Guide</h3>
+          <ul>
+            <li><span style="color: #3498db;">Blue Elements</span>: Normal state</li>
+            <li><span style="color: #f39c12;">Orange Elements</span>: Currently being compared</li>
+            <li><span style="color: #e74c3c;">Red Elements</span>: Currently being swapped</li>
+          </ul>
+          <p>The numbers at the bottom of each bar represent the value of that element. The height of the bar is proportional to its value.</p>
+        </div>
+        
+        <div class="doc-section">
+          <h3><i class="fas fa-rocket"></i> Applications</h3>
+          <p>Sorting algorithms are used in countless applications:</p>
+          <ul>
+            <li>Database systems for organizing records</li>
+            <li>E-commerce sites for product sorting (price, popularity, etc.)</li>
+            <li>Search engines for ranking results</li>
+            <li>Data analysis for preparing datasets</li>
+            <li>Operating systems for process scheduling</li>
+          </ul>
+        </div>
+        
+        <!-- Algorithm Details Section -->
+        <div class="algo-details">
+          <h3><i class="fas fa-sort"></i> Sorting Algorithms Details</h3>
+          
+          <div class="sort-algorithms">
+            <div class="sort-algo">
+              <h4><i class="fas fa-bars"></i> Bubble Sort</h4>
+              <p>Repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order.</p>
+              
+              <div class="code-snippet">
+// Pseudocode for Bubble Sort
+procedure bubbleSort(A: list)
+  n = length(A)
+  for i from 0 to n-1
+    for j from 0 to n-i-2
+      if A[j] > A[j+1]
+        swap(A[j], A[j+1])
+              </div>
+              
+              <table class="complexity-table">
+                <tr>
+                  <th>Case</th>
+                  <th>Time Complexity</th>
+                  <th>Space Complexity</th>
+                </tr>
+                <tr>
+                  <td>Best</td>
+                  <td>O(n)</td>
+                  <td rowspan="3">O(1)</td>
+                </tr>
+                <tr>
+                  <td>Average</td>
+                  <td>O(n²)</td>
+                </tr>
+                <tr>
+                  <td>Worst</td>
+                  <td>O(n²)</td>
+                </tr>
+              </table>
+            </div>
+            
+            <div class="sort-algo">
+              <h4><i class="fas fa-arrow-right"></i> Insertion Sort</h4>
+              <p>Builds the final sorted array one item at a time by inserting each element into its proper position.</p>
+              
+              <div class="code-snippet">
+// Pseudocode for Insertion Sort
+procedure insertionSort(A: list)
+  for i from 1 to length(A)-1
+    key = A[i]
+    j = i-1
+    while j >= 0 and A[j] > key
+      A[j+1] = A[j]
+      j = j-1
+    A[j+1] = key
+              </div>
+              
+              <table class="complexity-table">
+                <tr>
+                  <th>Case</th>
+                  <th>Time Complexity</th>
+                  <th>Space Complexity</th>
+                </tr>
+                <tr>
+                  <td>Best</td>
+                  <td>O(n)</td>
+                  <td rowspan="3">O(1)</td>
+                </tr>
+                <tr>
+                  <td>Average</td>
+                  <td>O(n²)</td>
+                </tr>
+                <tr>
+                  <td>Worst</td>
+                  <td>O(n²)</td>
+                </tr>
+              </table>
+            </div>
+            
+            <div class="sort-algo">
+              <h4><i class="fas fa-mouse-pointer"></i> Selection Sort</h4>
+              <p>Repeatedly finds the minimum element from the unsorted part and puts it at the beginning.</p>
+              
+              <div class="code-snippet">
+// Pseudocode for Selection Sort
+procedure selectionSort(A: list)
+  n = length(A)
+  for i from 0 to n-1
+    min_idx = i
+    for j from i+1 to n-1
+      if A[j] < A[min_idx]
+        min_idx = j
+    swap(A[i], A[min_idx])
+              </div>
+              
+              <table class="complexity-table">
+                <tr>
+                  <th>Case</th>
+                  <th>Time Complexity</th>
+                  <th>Space Complexity</th>
+                </tr>
+                <tr>
+                  <td>Best</td>
+                  <td>O(n²)</td>
+                  <td rowspan="3">O(1)</td>
+                </tr>
+                <tr>
+                  <td>Average</td>
+                  <td>O(n²)</td>
+                </tr>
+                <tr>
+                  <td>Worst</td>
+                  <td>O(n²)</td>
+                </tr>
+              </table>
+            </div>
+            
+            <div class="sort-algo">
+              <h4><i class="fas fa-code-branch"></i> Merge Sort</h4>
+              <p>Divides the array into halves, sorts them, and then merges the sorted halves.</p>
+              
+              <div class="code-snippet">
+// Pseudocode for Merge Sort
+procedure mergeSort(A: list)
+  if length(A) <= 1
+    return A
+  
+  mid = length(A) / 2
+  left = mergeSort(A[0:mid])
+  right = mergeSort(A[mid:end])
+  return merge(left, right)
+              </div>
+              
+              <table class="complexity-table">
+                <tr>
+                  <th>Case</th>
+                  <th>Time Complexity</th>
+                  <th>Space Complexity</th>
+                </tr>
+                <tr>
+                  <td>Best</td>
+                  <td>O(n log n)</td>
+                  <td rowspan="3">O(n)</td>
+                </tr>
+                <tr>
+                  <td>Average</td>
+                  <td>O(n log n)</td>
+                </tr>
+                <tr>
+                  <td>Worst</td>
+                  <td>O(n log n)</td>
+                </tr>
+              </table>
+            </div>
+            
+            <div class="sort-algo">
+              <h4><i class="fas fa-bolt"></i> Quick Sort</h4>
+              <p>Picks a pivot element and partitions the array around the pivot.</p>
+              
+              <div class="code-snippet">
+// Pseudocode for Quick Sort
+procedure quickSort(A: list, low, high)
+  if low < high
+    pi = partition(A, low, high)
+    quickSort(A, low, pi-1)
+    quickSort(A, pi+1, high)
+              </div>
+              
+              <table class="complexity-table">
+                <tr>
+                  <th>Case</th>
+                  <th>Time Complexity</th>
+                  <th>Space Complexity</th>
+                </tr>
+                <tr>
+                  <td>Best</td>
+                  <td>O(n log n)</td>
+                  <td rowspan="3">O(log n)</td>
+                </tr>
+                <tr>
+                  <td>Average</td>
+                  <td>O(n log n)</td>
+                </tr>
+                <tr>
+                  <td>Worst</td>
+                  <td>O(n²)</td>
+                </tr>
+              </table>
+            </div>
+            
+            <div class="sort-algo">
+              <h4><i class="fas fa-project-diagram"></i> Heap Sort</h4>
+              <p>Uses a binary heap data structure to sort elements.</p>
+              
+              <div class="code-snippet">
+// Pseudocode for Heap Sort
+procedure heapSort(A: list)
+  buildMaxHeap(A)
+  for i from length(A)-1 down to 1
+    swap(A[0], A[i])
+    heapify(A, 0, i)
+              </div>
+              
+              <table class="complexity-table">
+                <tr>
+                  <th>Case</th>
+                  <th>Time Complexity</th>
+                  <th>Space Complexity</th>
+                </tr>
+                <tr>
+                  <td>Best</td>
+                  <td>O(n log n)</td>
+                  <td rowspan="3">O(1)</td>
+                </tr>
+                <tr>
+                  <td>Average</td>
+                  <td>O(n log n)</td>
+                </tr>
+                <tr>
+                  <td>Worst</td>
+                  <td>O(n log n)</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Navigation -->
+  <nav>
+    <ul>
+      <a href="Home.html">
+        <li>
+          <div class="home-icon">
+            <div class="roof">
+              <div class="roof-edge"></div>
+            </div>
+            <div class="front"></div>
+          </div>
+        </li>
+      </a>  
+      <li>
+        <div class="about-icon">
+          <div class="head">
+            <div class="eyes"></div>
+            <div class="beard"></div>
+          </div>
+        </div>
+      </li>
+      <li id="workButton">
+        <div class="work-icon">
+          <div class="paper"></div>
+          <div class="lines"></div>
+          <div class="lines"></div>
+          <div class="lines"></div>
+        </div>
+      </li>
+      <li>
+        <div class="mail-icon">
+          <div class="mail-base">
+            <div class="mail-top"></div>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="header">
+    <div class="title-container">
+      <div class="title-decoration">
+        <svg viewBox="0 0 500 100" preserveAspectRatio="none">
+          <path d="M0,50 Q125,10 250,50 T500,50" stroke="#00cec9" fill="none" stroke-width="2" opacity="0.3"/>
+          <path d="M0,60 Q125,20 250,60 T500,60" stroke="#6c5ce7" fill="none" stroke-width="2" opacity="0.3"/>
+          <path d="M0,40 Q125,0 250,40 T500,40" stroke="#a29bfe" fill="none" stroke-width="2" opacity="0.3"/>
+        </svg>
+      </div>
+      <h1>Sorting Visualizer</h1>
+    </div>
+  </div>
+
+  <p class="description">
+    This Sorting Visualizer demonstrates how different sorting algorithms (like Bubble, Insertion, Merge, Quick, etc.) work step-by-step on a set of bars. You can input your own array or generate random numbers, choose the sorting algorithm, and control the visualization speed to better understand how elements are compared and swapped.
+  </p>
+  
+  <div id="swapCounter">Swaps: 0</div>
+  
+  <div class="controls">
+    <select id="algorithm">
+      <option value="bubble">Bubble Sort</option>
+      <option value="insertion">Insertion Sort</option>
+      <option value="merge">Merge Sort</option>
+      <option value="heap">Heap Sort</option>
+      <option value="quick">Quick Sort</option>
+      <option value="selection">Selection Sort</option>
+    </select>
+    
+    <input type="text" id="arrayInput" placeholder="e.g. 5,1,4,2,8" />
+    <button onclick="generateBarsFromInput()">Use Array</button>
+    <button onclick="generateBars()">Random</button>
+    <button onclick="startSorting()">Sort</button>
+    
+    <div class="speed-label">
+      <span>Fast</span>
+      <input type="range" id="speedRange" min="1" max="1000" value="100">
+      <span>Slow</span>
+    </div>
+  </div>
+  
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-color normal-bar"></div>
+      <span>Normal</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color compared-bar"></div>
+      <span>Comparing</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color swapping-bar"></div>
+      <span>Swapping</span>
+    </div>
+  </div>
+  
+  <div id="bars-container"></div>
+
+  <script>
+    let bars = [];
+    let delay = 100;
+    let swapCount = 0;
+
+    // Modal functionality
+    const modal = document.getElementById("docModal");
+    const workButton = document.getElementById("workButton");
+    const closeBtn = document.querySelector(".close-btn");
+
+    workButton.addEventListener("click", function() {
+      modal.style.display = "block";
+      document.body.style.overflow = "hidden";
+    });
+
+    closeBtn.addEventListener("click", function() {
+      modal.style.display = "none";
+      document.body.style.overflow = "auto";
+    });
+
+    window.addEventListener("click", function(event) {
+      if (event.target == modal) {
+        modal.style.display = "none";
+        document.body.style.overflow = "auto";
+      }
+    });
+
+    document.getElementById("speedRange").addEventListener("input", function () {
+      delay = parseInt(this.value);
+    });
+
+    function updateSwapCounter() {
+      document.getElementById("swapCounter").innerText = `Swaps: ${swapCount}`;
+    }
+
+    function generateBars(num = 30) {
+      const container = document.getElementById('bars-container');
+      container.innerHTML = '';
+      bars = [];
+      swapCount = 0;
+      updateSwapCounter();
+      for (let i = 0; i < num; i++) {
+        const value = Math.floor(Math.random() * 100) + 1;
+        const bar = document.createElement('div');
+        bar.classList.add('bar');
+        bar.style.height = `${value * 3}px`;
+        bar.dataset.value = value;
+        bar.innerHTML = `<span>${value}</span>`;
+        container.appendChild(bar);
+        bars.push(bar);
+      }
+    }
+
+    function generateBarsFromInput() {
+      const input = document.getElementById("arrayInput").value.trim();
+      const arr = input.split(',').map(Number).filter(x => !isNaN(x) && x > 0);
+      if (arr.length === 0) return alert("Enter a valid array!");
+      const container = document.getElementById('bars-container');
+      container.innerHTML = '';
+      bars = [];
+      swapCount = 0;
+      updateSwapCounter();
+      arr.forEach(value => {
+        const bar = document.createElement('div');
+        bar.classList.add('bar');
+        bar.style.height = `${value * 3}px`;
+        bar.dataset.value = value;
+        bar.innerHTML = `<span>${value}</span>`;
+        container.appendChild(bar);
+        bars.push(bar);
+      });
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function startSorting() {
+      swapCount = 0;
+      updateSwapCounter();
+      const algo = document.getElementById('algorithm').value;
+      switch (algo) {
+        case 'bubble': await bubbleSort(); break;
+        case 'insertion': await insertionSort(); break;
+        case 'merge': await mergeSortWrapper(); break;
+        case 'heap': await heapSort(); break;
+        case 'quick': await quickSort(0, bars.length - 1); break;
+        case 'selection': await selectionSort(); break;
+      }
+    }
+
+    async function bubbleSort() {
+      let len = bars.length;
+      for (let i = 0; i < len; i++) {
+        for (let j = 0; j < len - i - 1; j++) {
+          highlight(j, j + 1);
+          if (+bars[j].dataset.value > +bars[j + 1].dataset.value) {
+            await swap(j, j + 1);
+          }
+          unhighlight(j, j + 1);
+          await sleep(delay);
+        }
+      }
+    }
+
+    async function selectionSort() {
+      let n = bars.length;
+      for (let i = 0; i < n - 1; i++) {
+        let minIndex = i;
+        for (let j = i + 1; j < n; j++) {
+          highlight(minIndex, j);
+          await sleep(delay);
+          if (+bars[j].dataset.value < +bars[minIndex].dataset.value) {
+            unhighlight(minIndex, j);
+            minIndex = j;
+            highlight(i, minIndex);
+          }
+          unhighlight(minIndex, j);
+        }
+        if (minIndex !== i) {
+          await swap(i, minIndex);
+        }
+      }
+    }
+
+    async function insertionSort() {
+      for (let i = 1; i < bars.length; i++) {
+        let j = i;
+        while (j > 0 && +bars[j - 1].dataset.value > +bars[j].dataset.value) {
+          highlight(j, j - 1);
+          await swap(j, j - 1);
+          unhighlight(j, j - 1);
+          j--;
+          await sleep(delay);
+        }
+      }
+    }
+
+    async function mergeSortWrapper() {
+      await mergeSort(0, bars.length - 1);
+    }
+
+    async function mergeSort(start, end) {
+      if (start >= end) return;
+
+      const mid = Math.floor((start + end) / 2);
+      await mergeSort(start, mid);
+      await mergeSort(mid + 1, end);
+      await merge(start, mid, end);
+    }
+
+    async function merge(start, mid, end) {
+      const left = bars.slice(start, mid + 1).map(bar => +bar.dataset.value);
+      const right = bars.slice(mid + 1, end + 1).map(bar => +bar.dataset.value);
+
+      let i = 0, j = 0, k = start;
+
+      while (i < left.length && j < right.length) {
+        highlight(k, k);
+        if (left[i] <= right[j]) {
+          await updateBar(k, left[i]);
+          i++;
+        } else {
+          await updateBar(k, right[j]);
+          j++;
+          swapCount++;
+          updateSwapCounter();
+        }
+        unhighlight(k, k);
+        k++;
+        await sleep(delay);
+      }
+
+      while (i < left.length) {
+        await updateBar(k, left[i]);
+        i++;
+        k++;
+        await sleep(delay);
+      }
+
+      while (j < right.length) {
+        await updateBar(k, right[j]);
+        j++;
+        k++;
+        await sleep(delay);
+      }
+    }
+
+    async function updateBar(index, value) {
+      bars[index].style.height = `${value * 3}px`;
+      bars[index].dataset.value = value;
+      bars[index].innerHTML = `<span>${value}</span>`;
+    }
+
+    async function heapSort() {
+      let n = bars.length;
+      for (let i = Math.floor(n / 2) - 1; i >= 0; i--) await heapify(n, i);
+      for (let i = n - 1; i > 0; i--) {
+        await swap(0, i);
+        await heapify(i, 0);
+      }
+    }
+
+    async function heapify(n, i) {
+      let largest = i;
+      let l = 2 * i + 1;
+      let r = 2 * i + 2;
+
+      if (l < n && +bars[l].dataset.value > +bars[largest].dataset.value) largest = l;
+      if (r < n && +bars[r].dataset.value > +bars[largest].dataset.value) largest = r;
+
+      if (largest !== i) {
+        await swap(i, largest);
+        await heapify(n, largest);
+        await sleep(delay);
+      }
+    }
+
+    async function quickSort(low, high) {
+      if (low < high) {
+        const pi = await partition(low, high);
+        await quickSort(low, pi - 1);
+        await quickSort(pi + 1, high);
+      }
+    }
+
+    async function partition(low, high) {
+      const pivot = +bars[high].dataset.value;
+      let i = low - 1;
+
+      for (let j = low; j < high; j++) {
+        highlight(j, high);
+        if (+bars[j].dataset.value < pivot) {
+          i++;
+          await swap(i, j);
+        }
+        unhighlight(j, high);
+        await sleep(delay);
+      }
+      await swap(i + 1, high);
+      return i + 1;
+    }
+
+    function highlight(i, j) {
+      bars[i]?.classList.add('comparing');
+      bars[j]?.classList.add('comparing');
+    }
+
+    function unhighlight(i, j) {
+      bars[i]?.classList.remove('comparing');
+      bars[j]?.classList.remove('comparing');
+    }
+
+    async function swap(i, j) {
+      bars[i].classList.add('swapping');
+      bars[j].classList.add('swapping');
+      await sleep(delay);
+      [bars[i].style.height, bars[j].style.height] = [bars[j].style.height, bars[i].style.height];
+      [bars[i].dataset.value, bars[j].dataset.value] = [bars[j].dataset.value, bars[i].dataset.value];
+      bars[i].innerHTML = `<span>${bars[i].dataset.value}</span>`;
+      bars[j].innerHTML = `<span>${bars[j].dataset.value}</span>`;
+      bars[i].classList.remove('swapping');
+      bars[j].classList.remove('swapping');
+      swapCount++;
+      updateSwapCounter();
+    }
+
+    generateBars();
+  </script>
+</body>
+</html>

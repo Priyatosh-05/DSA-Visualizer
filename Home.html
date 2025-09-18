@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Visualizer Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --info: #3498db;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: rgba(44, 62, 80, 0.9);
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--secondary);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 30px;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .nav-links a:hover {
+            color: var(--secondary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 0 50px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Algorithm Grid */
+        .algorithms {
+            padding: 40px 0 80px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 50px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .algorithm-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+            cursor: pointer;
+        }
+
+        .algorithm-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .algorithm-card i {
+            font-size: 50px;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+
+        .algorithm-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .algorithm-card p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background-color: rgba(23, 32, 42, 0.95);
+            padding: 60px 0 30px;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .footer-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary);
+        }
+
+        .footer-section p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .contact-info div {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .contact-info i {
+            margin-right: 15px;
+            color: var(--secondary);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* About Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: relative;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #16213e);
+            margin: 5% auto;
+            padding: 40px;
+            width: 85%;
+            max-width: 1000px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            animation: modalFade 0.5s;
+            color: var(--light);
+            overflow: hidden;
+        }
+
+        @keyframes modalFade {
+            from {opacity: 0; transform: translateY(-50px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--accent);
+            transform: rotate(90deg);
+        }
+
+        .about-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .about-header h2 {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(52, 152, 219, 0.5);
+        }
+
+        .about-header p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .about-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .about-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s;
+        }
+
+        .about-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .about-section h3 {
+            color: var(--secondary);
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .about-section h3 i {
+            font-size: 1.5rem;
+        }
+
+        .about-section p, .about-section ul {
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .about-section ul {
+            padding-left: 20px;
+        }
+
+        .about-section li {
+            margin-bottom: 10px;
+        }
+
+        .feature-graphic {
+            width: 100%;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .feature-icons {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .feature-icon {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            width: 100px;
+            transition: var(--transition);
+        }
+
+        .feature-icon:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .feature-icon i {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .feature-icon span {
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .testimonial {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .testimonial::before {
+            content: '"';
+            font-size: 4rem;
+            color: var(--secondary);
+            opacity: 0.3;
+            position: absolute;
+            top: -10px;
+            left: 10px;
+        }
+
+        .testimonial p {
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .testimonial .author {
+            text-align: right;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .algorithm-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .about-sections {
+                grid-template-columns: 1fr;
+            }
+            
+            .feature-icons {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            
+            <div class="about-header">
+                <h2>About AlgoVisualize</h2>
+                <p>Making complex algorithms understandable through interactive visualization</p>
+            </div>
+            
+            <div class="feature-graphic">
+                <div class="feature-icons">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                        <span>Learn</span>
+                    </div>
+                    <div class="feature-icon">
+                        <i class="fas fa-code"></i>
+                        <span>Code</span>
+                    </div>
+                    <div class="feature-icon">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Understand</span>
+                    </div>
+                    <div class="feature-icon">
+                        <i class="fas fa-rocket"></i>
+                        <span>Implement</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="about-sections">
+                <div class="about-section">
+                    <h3><i class="fas fa-crosshairs"></i> Our Mission</h3>
+                    <p>AlgoVisualize was created to demystify complex algorithms and data structures that are fundamental to computer science. We believe that visual learning is one of the most effective ways to understand how algorithms work.</p>
+                    <p>Our platform transforms abstract concepts into interactive, engaging visualizations that help students, educators, and developers grasp algorithmic processes intuitively.</p>
+                </div>
+                
+                <div class="about-section">
+                    <h3><i class="fas fa-users"></i> Who It's For</h3>
+                    <p>Whether you're a beginner just starting your programming journey or an experienced developer looking to deepen your understanding, our visualizers are designed for all skill levels:</p>
+                    <ul>
+                        <li><strong>Students</strong> learning algorithms for the first time</li>
+                        <li><strong>Educators</strong> looking for teaching resources</li>
+                        <li><strong>Developers</strong> preparing for technical interviews</li>
+                        <li><strong>Enthusiasts</strong> curious about how algorithms work</li>
+                    </ul>
+                </div>
+                
+                <div class="about-section">
+                    <h3><i class="fas fa-graduation-cap"></i> Educational Value</h3>
+                    <p>Our visualizations help bridge the gap between theoretical knowledge and practical understanding. By seeing algorithms in action, you can:</p>
+                    <ul>
+                        <li>Grasp time and space complexity concepts visually</li>
+                        <li>Understand the step-by-step execution of algorithms</li>
+                        <li>Compare different approaches to solving the same problem</li>
+                        <li>Identify optimization opportunities in algorithms</li>
+                    </ul>
+                </div>
+                
+                <div class="about-section">
+                    <h3><i class="fas fa-star"></i> Why Choose Us</h3>
+                    <p>AlgoVisualize stands out from other learning platforms through our commitment to:</p>
+                    <ul>
+                        <li><strong>Interactive Learning</strong>: Not just watching, but interacting with algorithms</li>
+                        <li><strong>Comprehensive Coverage</strong>: From basic sorting to complex graph algorithms</li>
+                        <li><strong>Clean Visual Design</strong>: Intuitive and aesthetically pleasing visualizations</li>
+                        <li><strong>Educational Focus</strong>: Designed specifically for learning, not just demonstration</li>
+                    </ul>
+                </div>
+                
+                <div class="about-section">
+                    <h3><i class="fas fa-chalkboard-teacher"></i> Teaching With Visualizations</h3>
+                    <p>Educators worldwide use AlgoVisualize to enhance their computer science curriculum. Our tools help make abstract concepts concrete, allowing students to develop a deeper understanding of algorithmic thinking.</p>
+                    <p>Visualizations have been shown to improve knowledge retention and make learning more engaging and enjoyable.</p>
+                </div>
+                
+                <div class="about-section">
+                    <h3><i class="fas fa-quote-left"></i> What Users Say</h3>
+                    <div class="testimonial">
+                        <p>"I struggled with understanding tree traversals for weeks until I used the BST visualizer. Seeing the algorithm step through the process made everything click!"</p>
+                        <div class="author">- Computer Science Student</div>
+                    </div>
+                    <div class="testimonial">
+                        <p>"As an instructor, I use AlgoVisualize in my algorithms course. The quality of the visualizations and the ability to control the speed of execution makes it an invaluable teaching tool."</p>
+                        <div class="author">- University Professor</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fas fa-code"></i>
+                    <span>AlgoVisualize</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="Home.html" class="active">Home</a></li>
+                    <li><a href="#Visualizers">Visualizers</a></li>
+                    <li><a href="#" id="aboutButton">About</a></li>
+                    <li><a href="#">Tutorials</a></li>
+                    <li><a href="#Contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Visualize Algorithms with Ease</h1>
+            <p>Explore and understand complex algorithms through interactive visualizations. Perfect for students, educators, and developers.</p>
+            <a href="#" class="btn">Get Started</a>
+        </div>
+    </section>
+
+    <!-- Algorithm Grid Section -->
+    <section class="algorithms">
+        <div class="container">
+            <h2 class="section-title" id="Visualizers">Our Algorithm Visualizers</h2>
+            <div class="algorithm-grid">
+                <div class="algorithm-card">
+                    <i class="fas fa-project-diagram"></i>
+                    <h3>BST Visualizer</h3>
+                    <p>Visualize Binary Search Tree operations like insertion, deletion, and traversal.</p>
+                    <a href="BST.html" class="btn">Explore</a>
+                </div>
+                <div class="algorithm-card">
+                    <i class="fas fa-search"></i>
+                    <h3>Searching Visualizer</h3>
+                    <p>Compare different searching algorithms like Linear, Binary, and Jump Search.</p>
+                    <a href="searching.html" class="btn">Explore</a>
+                </div>
+                <div class="algorithm-card">
+                    <i class="fas fa-sort-amount-down"></i>
+                    <h3>Sorting Visualizer</h3>
+                    <p>Watch Bubble Sort, Quick Sort, Merge Sort, and more in action.</p>
+                    <a href="sorting.html" class="btn">Explore</a>
+                </div>
+                <div class="algorithm-card">
+                    <i class="fas fa-box-open"></i>
+                    <h3>0/1 Knapsack Visualizer</h3>
+                    <p>Understand the 0/1 Knapsack problem with dynamic programming visualization.</p>
+                    <a href="knapsack_01.html" class="btn">Explore</a>
+                </div>
+                <div class="algorithm-card">
+                    <i class="fas fa-link"></i>
+                    <h3>LCS Visualizer</h3>
+                    <p>Visualize the Longest Common Subsequence algorithm step by step.</p>
+                    <a href="LCS.html" class="btn">Explore</a>
+                </div>
+                <div class="algorithm-card">
+                    <i class="fas fa-plus-circle"></i>
+                    <h3>More Visualizers</h3>
+                    <p>Discover more algorithm visualizations we're continuously adding.</p>
+                    <a href="#" class="btn">Explore</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container" id="Contact">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>About Us</h3>
+                    <p>AlgoVisualize is dedicated to making complex algorithms understandable through interactive visualization tools for students, educators, and developers.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <p>123 Tech Street, Silicon Valley, CA 94301</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-phone"></i>
+                            <p>+1 (555) 123-4567</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-envelope"></i>
+                            <p>info@algovisualize.com</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Connect With Us</h3>
+                    <p>Follow us on social media for updates and algorithm insights.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 AlgoVisualize. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Add animation to algorithm cards when they come into view
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.algorithm-card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.querySelector('i').style.transform = 'scale(1.2)';
+                    this.querySelector('i').style.color = '#f39c12';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.querySelector('i').style.transform = 'scale(1)';
+                    this.querySelector('i').style.color = '#3498db';
+                });
+            });
+
+            // Modal functionality
+            const modal = document.getElementById("aboutModal");
+            const aboutButton = document.getElementById("aboutButton");
+            const closeBtn = document.querySelector(".close-btn");
+
+            aboutButton.addEventListener("click", function(e) {
+                e.preventDefault();
+                modal.style.display = "block";
+                document.body.style.overflow = "hidden";
+            });
+
+            closeBtn.addEventListener("click", function() {
+                modal.style.display = "none";
+                document.body.style.overflow = "auto";
+            });
+
+            window.addEventListener("click", function(event) {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                    document.body.style.overflow = "auto";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
